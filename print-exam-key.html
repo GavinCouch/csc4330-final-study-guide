@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSC 4330 Final Practice Exam: Answer Key</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <div class="print-bar">
+    <span>Printable Answer Key &amp; Worked Solutions</span>
+    <div>
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      <a href="index.html">Back to study guide</a>
+    </div>
+  </div>
+  <main id="sheet" class="sheet"></main>
+  <script type="module">
+    import { EXAM } from './data/exam.js';
+    import { DIAGRAMS } from './data/diagrams.js';
+    import { MODULES } from './data/modules.js';
+
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const letters = ['A', 'B', 'C', 'D'];
+    const modName = (id) => MODULES.find((m) => m.id === id)?.code || id;
+
+    document.getElementById('sheet').innerHTML = `
+      <header class="masthead">
+        <div class="masthead-top">
+          <h1>${esc(EXAM.title)} : Answer Key</h1>
+          <span>100 Points Total</span>
+        </div>
+        <p class="sub">Complete Part A rationales and Part B worked solutions + model diagrams.</p>
+      </header>
+
+      <h2 class="part-heading">Part A Quick Key (1 to 36)</h2>
+      <div class="key-grid">
+        ${EXAM.partA.map((q, i) => `<div class="key-cell">Q${i + 1}: <strong>${letters[q.answer]}</strong></div>`).join('')}
+      </div>
+
+      <h2 class="part-heading">Part A Rationales</h2>
+      ${EXAM.partA.map((q, i) => `
+        <section class="q-block">
+          <div class="q-head">
+            <span>Q${i + 1}: ${letters[q.answer]} (${esc(q.options[q.answer])})</span>
+            <span class="q-tag">${esc(modName(q.moduleId))}</span>
+          </div>
+          <div>${esc(q.rationale)}</div>
+        </section>
+      `).join('')}
+
+      <div class="page-break"></div>
+      <h2 class="part-heading">Part B Worked Solutions &amp; Rubrics</h2>
+      ${EXAM.partB.map((p, idx) => {
+        const svg = p.solutionSvg || (p.solutionSvgId ? DIAGRAMS.find((d) => d.id === p.solutionSvgId)?.svg : '');
+        return `
+          <section class="q-block">
+            <div class="q-head">
+              <span>B${idx + 1}. ${esc(p.title)} (${p.points} pts)</span>
+              <span class="q-tag">${esc(modName(p.moduleId))}</span>
+            </div>
+            <div class="sol-box">${p.solutionHtml}</div>
+            ${svg ? `<div class="diagram-frame">${svg}</div>` : ''}
+            <ul class="rubric-list">
+              ${p.checkpoints.map((cp) => `<li>${esc(cp)}</li>`).join('')}
+            </ul>
+          </section>
+        `;
+      }).join('')}
+    `;
+  </script>
+</body>
+</html>

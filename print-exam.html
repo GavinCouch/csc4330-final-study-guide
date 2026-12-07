@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSC 4330 Final Practice Exam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <div class="print-bar">
+    <span>Printable Blank Exam (100 pts)</span>
+    <div>
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      <a href="index.html">Back to study guide</a>
+    </div>
+  </div>
+  <main id="sheet" class="sheet"></main>
+  <script type="module">
+    import { EXAM } from './data/exam.js';
+    import { MODULES } from './data/modules.js';
+
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const fmt = (text) => {
+      const parts = String(text).split(/```[a-z]*\n([\s\S]*?)```/g);
+      return parts.map((p, i) => i % 2 === 1
+        ? `<pre><code>${esc(p.trim())}</code></pre>`
+        : esc(p).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>')
+      ).join('');
+    };
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const modName = (id) => MODULES.find((m) => m.id === id)?.code || id;
+
+    document.getElementById('sheet').innerHTML = `
+      <header class="masthead">
+        <div class="masthead-top">
+          <h1>${esc(EXAM.title)}</h1>
+          <span>120 Minutes · 100 Points</span>
+        </div>
+        <p class="sub">${esc(EXAM.subtitle)}</p>
+        <div class="student-row">
+          <div class="student-field">Name:</div>
+          <div class="student-field">LSU ID:</div>
+          <div class="student-field">Score: ____ / 100</div>
+        </div>
+      </header>
+      <ul class="instructions">
+        ${EXAM.instructions.map((x) => `<li>${esc(x)}</li>`).join('')}
+      </ul>
+
+      <h2 class="part-heading">Part A: Multiple Choice (36 questions x 1.5 pts = 54 pts)</h2>
+      ${EXAM.partA.map((q, idx) => `
+        <section class="q-block">
+          <div class="q-head">
+            <span>${idx + 1}.</span>
+            <span class="q-tag">${esc(modName(q.moduleId))}</span>
+          </div>
+          <div class="q-prompt">${fmt(q.prompt)}</div>
+          <div class="mc-opts">
+            ${q.options.map((opt, oi) => `
+              <div class="mc-opt"><span class="bubble"></span><span><strong>${letters[oi]}.</strong> ${esc(opt)}</span></div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('')}
+
+      <div class="page-break"></div>
+      <h2 class="part-heading">Part B: Applied Drawing, Design &amp; Trace (10 problems = 46 pts)</h2>
+      ${EXAM.partB.map((p, idx) => `
+        <section class="q-block">
+          <div class="q-head">
+            <span>B${idx + 1}. ${esc(p.title)} (${p.points} pts)</span>
+            <span class="q-tag">${esc(modName(p.moduleId))}</span>
+          </div>
+          <div class="q-prompt">${p.prompt}</div>
+          <div class="${p.boxType === 'grid' ? 'work-box-grid' : 'work-box-lined'}" style="height: ${p.boxHeightMm}mm;"></div>
+        </section>
+      `).join('')}
+    `;
+  </script>
+</body>
+</html>

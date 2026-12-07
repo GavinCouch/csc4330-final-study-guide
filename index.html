@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('csc4330_theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="description" content="Minimalist CSC 4330 final exam study guide, visual UML/architecture diagrams, flashcards, and printable PDF practice exam.">
+  <title>Guide | CSC 4330 Final</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to content</a>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#guide" class="brand" data-view-link="guide">CSC 4330</a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <button type="button" class="nav-tab" data-view="guide" aria-current="page">Guide</button>
+        <button type="button" class="nav-tab" data-view="diagrams">Diagrams</button>
+        <button type="button" class="nav-tab" data-view="flashcards">Flashcards</button>
+        <button type="button" class="nav-tab" data-view="exam">Practice exam</button>
+      </nav>
+
+      <div class="header-actions">
+        <a href="assets/CSC-4330-Final-Practice-Exam.pdf" download class="header-action-link">PDF exam</a>
+        <button type="button" id="theme-toggle" class="theme-toggle">
+          <span class="theme-label-dark">Dark theme</span>
+          <span class="theme-label-light">Light theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="site-main">
+    <div id="view-root" class="view-root"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>CSC 4330 Software Systems Development · Final Exam Dec 8, 12:30 PM to 2:30 PM · Bring LSU ID &amp; pen/pencil</p>
+      <button type="button" id="reset-progress" class="text-button">Reset saved study state</button>
+    </div>
+  </footer>
+
+  <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
